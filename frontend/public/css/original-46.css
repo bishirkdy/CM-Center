@@ -1,0 +1,6 @@
+
+#profileTabPanel .v213proofbar{margin:2px 0 8px!important;justify-content:flex-end;align-items:center}
+#profileTabPanel #v213Pin{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:66px;padding:8px 12px!important;background:transparent!important;color:#115e59!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-weight:700}
+#profileTabPanel #v213Pin svg{width:23px;height:23px;flex:none;pointer-events:none}
+#profileTabPanel #v213Pin span{font-size:13px;min-width:18px;text-align:center}
+#profileTabPanel #v213Pin:focus-visible{outline:2px solid #14b8a6;outline-offset:3px}

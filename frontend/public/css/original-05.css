@@ -1,0 +1,1 @@
+#bxStockTotal th,#bxStockTotal td,#bxStockResult tr:last-child td{text-align:center} #bxStockResult tbody tr:last-child td{font-weight:700} @media print{.bx-screen-total{display:none!important}}

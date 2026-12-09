@@ -1,0 +1,1 @@
+document.addEventListener('click',function(e){if(e.target.closest('input,button,select,textarea,a,label,summary,[role=button]'))return;const cell=e.target.closest('td, .prof-field, li');if(!cell)return;const checks=cell.querySelectorAll('input[type=checkbox]');if(checks.length===1&&!checks[0].disabled)checks[0].click();});

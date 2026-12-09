@@ -1,0 +1,11 @@
+import dotenv from 'dotenv';
+import { MongoClient } from 'mongodb';
+import { createApp } from './app.js';
+import { fileURLToPath } from 'node:url';
+dotenv.config({path:fileURLToPath(new URL('../.env',import.meta.url))});
+const {MONGODB_URI,APP_ADMIN_USER,APP_ADMIN_PASSWORD}=process.env;
+if(!MONGODB_URI||!APP_ADMIN_USER||!APP_ADMIN_PASSWORD||APP_ADMIN_PASSWORD.length<16)throw new Error('Configure backend/.env first.');
+const client=new MongoClient(MONGODB_URI,{serverSelectionTimeoutMS:10000});
+await client.connect();
+const app=await createApp({db:client.db(),username:APP_ADMIN_USER,password:APP_ADMIN_PASSWORD,frontendOrigins:process.env.FRONTEND_ORIGINS,trustProxy:process.env.TRUST_PROXY==='1'});
+app.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('CM Centre: http://localhost:'+(process.env.PORT||3000)));

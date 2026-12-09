@@ -1,0 +1,5 @@
+
+#overviewBoxesSection #cardHandOver .ov-big-num{width:100%;min-width:0;display:flex;justify-content:center;overflow:visible!important}
+#overviewBoxesSection #cardHandOver #rupeeRevealBtn{box-sizing:border-box;display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:max-content;max-width:none!important;min-width:24px!important;height:auto!important;min-height:22px!important;padding:3px 5px!important;font-size:11px!important;line-height:1.25!important;white-space:nowrap!important;overflow:visible!important;overflow-wrap:normal!important;border-radius:7px;position:relative;z-index:2;font-variant-numeric:tabular-nums}
+#overviewBoxesSection #cardHandOver{overflow:visible!important;position:relative}
+#overviewBoxesSection #cardHandOver:has(#rupeeRevealBtn[aria-pressed="true"]){z-index:3}

@@ -1,0 +1,11 @@
+
+#overviewBoxesSection .ov-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;align-items:flex-start}
+#overviewBoxesSection .ov-card:not(.expanded){flex:0 0 108px;width:108px;max-width:100%;min-width:0;box-sizing:border-box}
+#overviewBoxesSection .ov-card.expanded{flex:0 0 100%;width:100%;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+#overviewBoxesSection .ov-card.expanded .ov-details{width:100%;min-width:0;overflow-x:auto}
+#overviewBoxesSection .ov-card:not(.expanded){min-height:0;padding:4px 6px;flex-direction:row;align-items:center;justify-content:space-between;gap:6px;border-radius:8px;box-sizing:border-box}
+#overviewBoxesSection .ov-card:not(.expanded) .ov-big-num{margin:0;font-size:15px;line-height:1.2}
+#overviewBoxesSection .ov-card:not(.expanded) .ov-title{font-size:12px}
+#overviewBoxesSection .ov-card:not(.expanded) .rupee-badge{min-width:0;min-height:0;padding:0 4px;font-size:15px;line-height:1.2}
+#overviewBoxesSection .ov-card.expanded{grid-column:1/-1;min-width:0}
+#overviewBoxesSection [hidden]{display:none!important}

@@ -1,0 +1,8 @@
+
+#profileTabPanel .v118-sections>details[open]>summary{background:#17365d!important;color:#fff!important;border:1px solid #17365d!important;border-radius:8px!important;font-weight:800!important;margin:0 0 12px!important;box-shadow:none!important}
+#profileTabPanel .v118-sections>details[open]>summary .v213icon,#profileTabPanel .v118-sections>details[open]>summary:after{color:#fff!important}
+#profileTabPanel .pi-section-card{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:8px 4px!important}
+#profileTabPanel .pi-dot-heading,#profileTabPanel .pi-section-card.is-open .pi-dot-heading{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:8px 2px!important}
+#profileTabPanel .pi-dot-title-wrap{font-size:13px;font-weight:650;color:#334155}
+#profileTabPanel .pi-dot{background:#0f766e;width:6px;height:6px}
+#profileTabPanel .pi-section-card.is-open .pi-dot-title-wrap{color:#17365d;font-weight:750}

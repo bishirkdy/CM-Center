@@ -1,0 +1,1 @@
+window.addEventListener("keydown",e=>{const b=document.getElementById("vchAddPaymentBtn");if(e.ctrlKey&&!e.altKey&&!e.shiftKey&&!e.metaKey&&!e.repeat&&!e.isComposing&&e.key.toLowerCase()==="s"&&b&&b.getClientRects().length&&!b.disabled){e.preventDefault();e.stopImmediatePropagation();b.click();}},true);

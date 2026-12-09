@@ -1,0 +1,1 @@
+document.addEventListener('keydown',function(e){if(e.target.id==='bxNew'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopImmediatePropagation();document.getElementById('bxCreateType')?.click();document.getElementById('bxNew')?.focus();}},true);

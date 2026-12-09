@@ -1,0 +1,1 @@
+input[type=checkbox],label:has(input[type=checkbox]){touch-action:manipulation}input[type=checkbox]{cursor:pointer;transition:none!important;animation:none!important}

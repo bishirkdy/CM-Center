@@ -1,0 +1,16 @@
+
+#overviewBoxesSection .v206grid{gap:16px;align-items:stretch}
+#overviewBoxesSection .v206pair{border:0;border-radius:20px;box-shadow:0 10px 24px #17365d26;background:#164e8a}
+#overviewBoxesSection .v206slide{--c1:#1648ad;--c2:#168cdd;--c3:#70d8ff;position:relative;isolation:isolate;overflow:hidden;height:100%;border:0;border-radius:20px;background:linear-gradient(135deg,var(--c1),var(--c2));color:white;padding:22px;min-height:240px}
+#overviewBoxesSection #cardPeople{--c1:#075e65;--c2:#12a99b;--c3:#9af5d9}
+#overviewBoxesSection #cardBooks{--c1:#44309a;--c2:#8b55dc;--c3:#d9baff}
+#overviewBoxesSection #cardBox{--c1:#086044;--c2:#20a76b;--c3:#a9f3b6}
+#overviewBoxesSection .v206slide:before,#overviewBoxesSection .v206handover:before{content:"";position:absolute;z-index:-1;pointer-events:none;width:190px;height:190px;right:-65px;top:-65px;border-radius:50%;background:#ffffff20;box-shadow:0 0 0 25px #ffffff0d,0 0 0 50px #ffffff09}
+#overviewBoxesSection .v206slide .v206heading button,#overviewBoxesSection .v206slide .v206count{color:#fff;text-shadow:0 2px 5px #0002}
+#overviewBoxesSection .v206slide .v206count{font-size:clamp(36px,5vw,62px);font-weight:800}
+#overviewBoxesSection .v206slide .v206expand,#overviewBoxesSection .v206slide [data-v206arrow]{background:#ffffff26;color:white;border:1px solid #ffffff65;border-radius:50%;width:34px;height:34px;padding:0}
+#overviewBoxesSection .v206slide .ov-details{background:#fff;color:#17365d;border-radius:12px;padding:10px;margin-top:12px}
+#overviewBoxesSection .v206handover{position:relative;isolation:isolate;overflow:hidden!important;border:0;border-radius:20px;background:linear-gradient(125deg,#14265e 0%,#354bb0 48%,#087f9c 100%);box-shadow:0 12px 28px #233b7950;padding:22px;min-height:280px;color:white}
+#overviewBoxesSection #rupeeRevealBtn{background:linear-gradient(125deg,#fff7d6,#ffd477)!important;color:#35224e!important;border:1px solid #fff3c4!important;box-shadow:0 6px 18px #111b5140;font-size:clamp(32px,5vw,60px)!important;min-height:105px!important;font-variant-numeric:tabular-nums}
+#overviewBoxesSection .v206handover .v153money span{background:#ffffffed;color:#17365d;border-radius:10px}
+@media(max-width:650px){#overviewBoxesSection .v206grid{gap:10px}#overviewBoxesSection .v206slide{padding:12px;min-height:170px}#overviewBoxesSection .v206handover{padding:16px;min-height:220px}}
