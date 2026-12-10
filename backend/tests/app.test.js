@@ -15,11 +15,24 @@ test('auth, CORS, state persistence and stale write protection (in-memory DB)',a
   const {token}=await response.json(), headers={Authorization:`Bearer ${token}`};
   assert.equal((await request('/api/state',{headers:{...headers,Origin:'https://not-allowed.example'}})).status,403);
   const preflight=await request('/api/state',{method:'OPTIONS',headers:{Origin:'http://localhost:5173'}});assert.equal(preflight.status,204);assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),'http://localhost:5173');
-  const payload={version:0,key:'CM_MEMORIAL_CENTRE_MADAVOOR_V165_PROFILE_PEOPLE_ONLY',value:'{"profiles":[]}'};
-  assert.equal((await request('/api/state',{method:'PUT',headers,body:JSON.stringify(payload)})).status,200);
-  const saved=await (await request('/api/state',{headers})).json();assert.equal(saved.version,1);assert.equal(saved.values[payload.key],payload.value);
-  assert.equal((await request('/api/state',{method:'PUT',headers,body:JSON.stringify(payload)})).status,409);
-  assert.equal((await request('/api/auth/logout',{method:'POST',headers})).status,200);
+   const payload={version:0,key:'CM_MEMORIAL_CENTRE_MADAVOOR_V165_PROFILE_PEOPLE_ONLY',value:'{"profiles":[]}'};
+   assert.equal((await request('/api/state',{method:'PUT',headers,body:JSON.stringify(payload)})).status,200);
+   const saved=await (await request('/api/state',{headers})).json();assert.equal(saved.version,1);assert.equal(saved.values[payload.key],payload.value);
+   const secondLogin=await request('/api/auth/login',{method:'POST',body:JSON.stringify({username:'admin',password:'test-only-long-password'})});
+   const {token:otherToken}=await secondLogin.json(), otherHeaders={Authorization:`Bearer ${otherToken}`};
+   assert.equal((await (await request('/api/state',{headers:otherHeaders})).json()).version,1);
+   const viewOnly={...payload,version:1,value:'{"profiles":[],"activeTab":"Reports","profileUi":{"searchQuery":"abc"}}'};
+   assert.deepEqual(await (await request('/api/state',{method:'PUT',headers:otherHeaders,body:JSON.stringify(viewOnly)})).json(),{version:1});
+   assert.equal((await (await request('/api/state',{headers})).json()).version,1);
+   // An identical submission from a stale tab is harmless, but a genuine
+   // concurrent change still requires a fresh read before it can be saved.
+   assert.deepEqual(await (await request('/api/state',{method:'PUT',headers,body:JSON.stringify(payload)})).json(),{version:1});
+   const changed={...payload,version:1,value:'{"profiles":[{"id":"first"}]}'}, stale={...payload,version:1,value:'{"profiles":[{"id":"second"}]}' };
+   const simultaneous=await Promise.all([headers,otherHeaders].map(h=>request('/api/state',{method:'PUT',headers:h,body:JSON.stringify(changed)})));
+   assert.deepEqual(await Promise.all(simultaneous.map(async r=>({status:r.status,...await r.json()}))),[{status:200,version:2},{status:200,version:2}]);
+   assert.equal((await request('/api/state',{method:'PUT',headers:otherHeaders,body:JSON.stringify(stale)})).status,409);
+   const final=await (await request('/api/state',{headers})).json();assert.equal(final.version,2);assert.equal(final.values[payload.key],changed.value);
+   assert.equal((await request('/api/auth/logout',{method:'POST',headers})).status,200);
   assert.equal((await request('/api/state',{headers})).status,401);
  }finally{await new Promise(resolve=>server.close(resolve));}
 });

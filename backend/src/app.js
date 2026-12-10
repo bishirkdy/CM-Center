@@ -1,5 +1,13 @@
 import express from 'express';
+import { isDeepStrictEqual } from 'node:util';
 import { configureAuth } from './auth.js';
+const mainKey='CM_MEMORIAL_CENTRE_MADAVOOR_V165_PROFILE_PEOPLE_ONLY';
+const uiKeys=new Set(['activeTab','overviewRibbonOpen','issueBookOwner','issueBoxOwner','issueDraftBooks','issueDraftBoxes']);
+const businessState=value=>Object.fromEntries(Object.entries(value).filter(([key])=>!key.endsWith('Ui')&&!uiKeys.has(key)));
+function sameBusiness(previous,parsed){
+  try{return isDeepStrictEqual(businessState(JSON.parse(previous)),businessState(parsed));}
+  catch{return false;}
+}
 export async function createApp({db,username,password,frontendOrigins='http://localhost:5173,http://127.0.0.1:5173',trustProxy=false}) {
 const store=db.collection('cm_v252_vanilla_snapshots');
 const id='main';
@@ -26,17 +34,31 @@ await configureAuth(app,db,username,password,wrap);
 app.get('/api/state',wrap(async(req,res)=>{
   const doc=await store.findOne({_id:id});res.json({version:doc?.version??0,values:doc?.values??{}});
 }));
-const keys=new Set(['CM_MEMORIAL_CENTRE_MADAVOOR_V165_PROFILE_PEOPLE_ONLY','CM_MEMORIAL_CENTRE_MADAVOOR_V165_PROFILE_PEOPLE_ONLY_BEFORE_V193_RESET']);
+const keys=new Set([mainKey,mainKey+'_BEFORE_V193_RESET']);
 app.put('/api/state',wrap(async(req,res)=>{
   const {version,key,value}=req.body??{};
   if(!Number.isSafeInteger(version)||version<0||!keys.has(key)||typeof value!=='string')return res.sendStatus(400);
-  try{const parsed=JSON.parse(value);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return res.sendStatus(400);}catch{return res.sendStatus(400);}
-  const current=await store.findOne({_id:id});if((current?.version??0)!==version)return res.sendStatus(409);
+  let parsed;
+  try{parsed=JSON.parse(value);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return res.sendStatus(400);}catch{return res.sendStatus(400);}
+  const operation=/^[a-z0-9-]{1,40}$/.test(req.body?.operation||'')?req.body.operation:'unknown';
+  const log=(outcome,currentVersion)=>console.info('State write',JSON.stringify({session:req.sessionId.slice(0,12),operation,key:key===mainKey?'main':'backup',expectedVersion:version,currentVersion,outcome}));
+  const unchanged=doc=>doc?.values?.[key]!==undefined&&(doc.values[key]===value||(key===mainKey&&sameBusiness(doc.values[key],parsed)));
+  const conflict=async()=>{
+    const latest=await store.findOne({_id:id});
+    if(unchanged(latest)){log('unchanged',latest.version);return res.json({version:latest.version});}
+    log('conflict',latest?.version??0);return res.sendStatus(409);
+  };
+  const current=await store.findOne({_id:id});const currentVersion=current?.version??0;
+  // A UI-only or identical write must not advance the shared business version,
+  // even if another session has already saved a newer UI-only snapshot.
+  if(unchanged(current)){log('unchanged',currentVersion);return res.json({version:currentVersion});}
+  if(currentVersion!==version)return conflict();
   const values={...current?.values,[key]:value};if(Buffer.byteLength(JSON.stringify(values))>12*1024*1024)return res.sendStatus(413);
   try{
     if(!current)await store.insertOne({_id:id,version:1,values,updatedAt:new Date()});
-    else {const result=await store.updateOne({_id:id,version},{$set:{values,updatedAt:new Date()},$inc:{version:1}});if(!result.modifiedCount)return res.sendStatus(409);}
-  }catch(e){if(e.code===11000)return res.sendStatus(409);throw e;}
+    else {const result=await store.updateOne({_id:id,version},{$set:{values,updatedAt:new Date()},$inc:{version:1}});if(!result.modifiedCount)return conflict();}
+  }catch(e){if(e.code===11000)return conflict();throw e;}
+  log('saved',version+1);
   res.json({version:version+1});
 }));
 app.use((_req,res)=>res.status(404).json({error:'Not found'}));

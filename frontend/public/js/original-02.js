@@ -556,7 +556,7 @@
           fresh.v138AdminHistory = [];
           fresh.people = (Array.isArray(previous.people) ? previous.people : []).map(p => ({id:p.id,name:p.name,mobile:p.mobile,date:p.date}));
           fresh.activeTab = 'Overview';
-          cmStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+          if (!previous.profiles?.length && !previous.people?.length) fresh.v193OpeningReset = Date.now();
           return fresh;
         }
         const parsed = JSON.parse(raw);
@@ -567,14 +567,17 @@
       }
     }
 
+    const hasStoredState = !!cmStorage.getItem(STORAGE_KEY);
     let state = loadState();
     state.profileUi.dept146=""; state.profileUi.allListOpen=false;
     ensureProfileStore();
     // V193: one-time opening balance reset, preserving original history and inventory.
-    if (!state.v193OpeningReset) {
+    let openingResetAccepted = false;
+    if (!state.v193OpeningReset && (hasStoredState || state.profiles.length || state.people.length)
+        && window.confirm('Legacy opening balances have not been reset. Apply the V193 opening-balance reset now? A backup will be saved first. Cancel to open without changing any records.')) {
       const backupKey=STORAGE_KEY+'_BEFORE_V193_RESET';
       let backupOK=false;
-      try { if(!cmStorage.getItem(backupKey)) cmStorage.setItem(backupKey,JSON.stringify(state)); backupOK=true; } catch(e) { alert('Balance reset not performed: unable to save backup.'); }
+       try { if(!cmStorage.getItem(backupKey)) cmStorage.setItem(backupKey,JSON.stringify(state),'startup-backup'); backupOK=true; } catch(e) { alert('Balance reset not performed: unable to save backup.'); }
       if(backupOK){
         const date=todayFormatted(), stamp=Date.now(), note='Opening balance reset (V193)';
         state.inHandCash=0; state.inHandVoucher=0; state.archiveBankAdjust=[0,0];
@@ -591,7 +594,7 @@
         const people=getPeopleDirectoryList();
         for(const p of people){(state.paymentsPeopleHistory||(state.paymentsPeopleHistory=[])).push({id:'RESET193_'+p.key,date,name:p.name,mobile:p.mobile==='—'?'':p.mobile,advance:'0',balance:'0',cashBalance:'0',advanceBalance:'0',note});}
         state.v193OpeningReset=stamp;
-        try{cmStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){alert('Unable to persist balance reset.');}
+         try{cmStorage.setItem(STORAGE_KEY,JSON.stringify(state),'startup-reset');openingResetAccepted=true;}catch(e){alert('Unable to persist balance reset.');}
       }
     }
     v129ClearPaymentEntry(state.paymentsUi);
@@ -604,13 +607,16 @@
       state.profiles=state.profiles.filter(v124Valid);
       for(const id of ids)delete state.profileUi.draftsByProfile[id];
       if(ids.has(state.profileUi.selectedProfileId)){state.profileUi.selectedProfileId=null;state.profileUi.searchQuery='';}
-      saveState();
+      // Keep the recovery backup in memory; a read-only startup must not
+      // persist this cleanup or advance the shared snapshot version.
     }
+    if (openingResetAccepted) cmStorage.setItem(STORAGE_KEY, JSON.stringify(state), 'startup-reset');
+    else cmStorage.setBaseline(STORAGE_KEY, JSON.stringify(state));
 
-    function saveState() {
+    function saveState(operation = 'state-save') {
       queueMicrotask(()=>{if(typeof v153Live === "function") v153Live();});
       try {
-        cmStorage.setItem(STORAGE_KEY, JSON.stringify({...state,profiles:state.profiles.filter(v124Valid),profileUi:{...state.profileUi,draftsByProfile:Object.fromEntries(Object.entries(state.profileUi.draftsByProfile||{}).filter(([id])=>state.profiles.some(p=>p.id===id&&v124Valid(p)))),selectedProfileId:state.profiles.some(p=>p.id===state.profileUi.selectedProfileId&&v124Valid(p))?state.profileUi.selectedProfileId:null}}));
+        cmStorage.setItem(STORAGE_KEY, JSON.stringify({...state,profiles:state.profiles.filter(v124Valid),profileUi:{...state.profileUi,draftsByProfile:Object.fromEntries(Object.entries(state.profileUi.draftsByProfile||{}).filter(([id])=>state.profiles.some(p=>p.id===id&&v124Valid(p)))),selectedProfileId:state.profiles.some(p=>p.id===state.profileUi.selectedProfileId&&v124Valid(p))?state.profileUi.selectedProfileId:null}}), operation);
       } catch {}
     }
 
@@ -634,7 +640,7 @@
       } else {
         state.activeTab = tabName;
       }
-      saveState();
+      saveState('navigation');
       renderTabs();
       renderView();
     }
@@ -663,9 +669,8 @@
     let handOverAmtVisible = false;
 
     function buildOverviewBoxesHtml() {
-      const before = state.books.length + state.boxes.length;
-      for (const order of state.pressOrders || []) if (order.received) syncReceivedInventory(order);
-      if (before !== state.books.length + state.boxes.length) saveState();
+      // Receiving an order updates inventory in receivePressOrderAction. Viewing
+      // Overview must never silently change inventory or save a snapshot.
       const activeCnt = state.profiles.filter(p => (p.status || "Active") === "Active").length;
       const archiveCnt = state.profiles.filter(p => p.status === "Archive").length;
       const closedCnt = state.profiles.filter(p => p.reactivatedTo).length;
