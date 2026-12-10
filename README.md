@@ -7,8 +7,8 @@ Plain HTML/CSS/JavaScript frontend, independent Express/MongoDB backend. No Reac
 1. Extract the archive. Keep `.env` private. `backend/.env` contains the existing Atlas URI and administrator credentials. Change `APP_ADMIN_PASSWORD` to a strong unique password (minimum 16 characters) before deployment. Only backend receives these secrets.
 2. Terminal 1: `cd backend`, `npm ci`, `npm run dev`. The API listens on port 3000 locally.
 3. Terminal 2: `cd frontend`, `npm run dev`. No install/build step is required for the plain frontend. Open http://localhost:5173. If a port is occupied, stop the other process or change the port and update `frontend/public/js/config.js` and `FRONTEND_ORIGINS` in backend/.env accordingly.
-4. Sign in using the `APP_ADMIN_USER` and `APP_ADMIN_PASSWORD` values in backend/.env. Sessions expire after 8 hours. `Logout` revokes the session and clears it from the browser.
-5. API test: `cd backend` then `npm test` after npm ci. Tests use an in-memory mock, not Atlas.
+4. Sign in using the `APP_ADMIN_USER` and `APP_ADMIN_PASSWORD` values in backend/.env. Sessions expire after 8 hours. `Logout` waits for pending saves before revoking the session and clearing it from the browser.
+5. API test: `cd backend` then `npm test` after npm ci. Tests use an in-memory mock, not Atlas. Frontend storage/loader tests: `cd frontend` then `npm test`.
 
 ## Deploy backend on Render
 
@@ -28,7 +28,7 @@ Edit `frontend/public/js/config.js`, setting `CM_DEPLOYED_API` to the actual HTT
 
 ## Persistence and existing data
 
-Main state is saved in the existing `cm_v252_vanilla_snapshots` collection under `_id: main`. The version check rejects stale writes; reload when another session changes the data. The database is not rewritten or migrated automatically from previous MERN entity collections or the original HTML's browser storage. Export and reconcile those separately before real use. Original V193 opening-reset logic is preserved; take a backup before loading legacy data. Sessions use `cm_v252_vanilla_sessions`, containing hashed opaque tokens with an expiry index. No MongoDB data was changed during packaging. Main snapshot limit is 12 MiB including attachments and reset backup; large files or many records require a dedicated migration to entity/attachment storage. Browser-only detached report draft and the original secondary administration PIN remain local.
+Main state is saved in the existing `cm_v252_vanilla_snapshots` collection under `_id: main`. The frontend loads it asynchronously before starting the original scripts; saves are queued in order and a save status is displayed. Do not close or reload while "Saving changes…" appears. The version check rejects stale writes; if a write fails or conflicts, the app stops and displays an error rather than silently continuing. The database is not rewritten or migrated automatically from previous MERN entity collections or the original HTML's browser storage. Export and reconcile those separately before real use. Original V193 opening-reset logic is preserved; take a backup before loading legacy data. Sessions use `cm_v252_vanilla_sessions`, containing hashed opaque tokens with an expiry index. No MongoDB data was changed during packaging. Main snapshot limit is 12 MiB including attachments and reset backup; large files or many records require a dedicated migration to entity/attachment storage. Browser-only detached report draft and the original secondary administration PIN remain local.
 
 ## Verification and limits
 

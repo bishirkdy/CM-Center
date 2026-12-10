@@ -8,6 +8,6 @@ form.addEventListener('submit',async event=>{
     const data=await res.json();
     if(!res.ok)throw new Error(data.error||'Login failed');
     sessionStorage.setItem(CM_TOKEN_KEY,data.token);
-    location.replace('/');
+    location.replace('/app.html');
   }catch(error){msg.textContent=error.message==='Failed to fetch'?'Cannot reach backend. Check server and allowed frontend origin.':error.message;}finally{button.disabled=false;form.elements.password.value='';}
 });

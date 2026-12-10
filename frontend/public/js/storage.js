@@ -1,37 +1,107 @@
-/* Compatibility adapter: original V252 storage calls are persisted to MongoDB. */
+/* Compatibility adapter: keep the original synchronous getItem/setItem interface,
+   but load before starting the app and persist writes without blocking the browser. */
 const cmStorage = (() => {
-  let version = 0, values = {}, blocked = false;
+  let version = 0, values = {}, blocked = false, active = false, timer = null;
+  const pending = [], waiters = [];
   const token = sessionStorage.getItem(CM_TOKEN_KEY);
-  if(!token){blocked=true;location.replace('/login.html');}
-  const fail = message => {
+  if (!token) { blocked = true; location.replace('/login.html'); }
+
+  function status(message) {
+    const el = document.getElementById('cmSaveStatus');
+    if (el) el.textContent = message;
+  }
+  function fail(message) {
+    if (blocked && document.getElementById('cmStorageError')) return;
     blocked = true;
+    clearTimeout(timer);
+    status('Save failed');
     const show = () => {
+      if (document.getElementById('cmStorageError')) return;
       const el = document.createElement('div');
+      el.id = 'cmStorageError';
       el.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:white;padding:32px;font:18px Arial;color:#991b1b';
-      el.textContent = message + ' Reload the page after resolving the problem. Unsaved changes have not been committed.';
+      el.textContent = message + ' Unsaved changes have not been committed. Keep this page open and contact the administrator before reloading.';
       document.body.append(el);
     };
-    if(document.body) show(); else document.addEventListener('DOMContentLoaded',show,{once:true});
+    if (document.body) show(); else document.addEventListener('DOMContentLoaded', show, {once:true});
+    for (const {reject} of waiters.splice(0)) reject(new Error(message));
     throw new Error(message);
-  };
-  function request(method, payload) {
-    if(blocked) throw new Error('Storage unavailable');
-    if(!CM_API)return fail('Configure the deployed backend URL in js/config.js.');
-    const xhr = new XMLHttpRequest();
-    try {
-      xhr.open(method,CM_API+'/api/state',false);
-      xhr.setRequestHeader('Authorization','Bearer '+token);
-      xhr.setRequestHeader('X-CM-Client','v252');
-      if(payload) xhr.setRequestHeader('Content-Type','application/json');
-      xhr.send(payload ? JSON.stringify(payload) : null);
-    } catch { return fail('Cannot contact the database server.'); }
-    if(xhr.status===401){sessionStorage.removeItem(CM_TOKEN_KEY);location.replace('/login.html');return fail('Session expired.');}
-    if(xhr.status!==200) return fail(xhr.status===409?'Another session saved changes. Your stale write was rejected.':'Database operation failed ('+xhr.status+').');
-    return JSON.parse(xhr.responseText);
   }
-  try { const result=request('GET'); version=result.version; values=result.values; } catch {}
+  async function request(method, payload) {
+    if (!CM_API) throw new Error('Configure the deployed backend URL in js/config.js.');
+    const response = await fetch(CM_API + '/api/state', {
+      method,
+      headers: {
+        Authorization: 'Bearer ' + token,
+        'X-CM-Client': 'v252',
+        ...(payload ? {'Content-Type': 'application/json'} : {})
+      },
+      ...(payload ? {body: JSON.stringify(payload)} : {})
+    });
+    if (response.status === 401) {
+      sessionStorage.removeItem(CM_TOKEN_KEY);
+      throw new Error('Session expired. Sign in again after recovering any unsaved changes.');
+    }
+    if (response.status === 409) throw new Error('Another session saved changes. Your stale write was rejected.');
+    if (!response.ok) throw new Error('Database operation failed (' + response.status + ').');
+    return response.json();
+  }
+  function settle() {
+    if (active || pending.length) return;
+    status('Saved');
+    for (const {resolve} of waiters.splice(0)) resolve();
+  }
+  async function drain() {
+    if (active || blocked || !pending.length) return;
+    clearTimeout(timer);
+    active = true;
+    while (pending.length && !blocked) {
+      const item = pending[0];
+      try {
+        const result = await request('PUT', {version, key:item.key, value:item.value});
+        version = result.version;
+        pending.shift();
+      } catch (error) {
+        try { fail(error.message || 'Cannot contact the database server.'); } catch (_) {}
+      }
+    }
+    active = false;
+    settle();
+  }
+  const ready = (async () => {
+    if (blocked) throw new Error('Sign in required');
+    try {
+      const result = await request('GET');
+      version = result.version;
+      values = result.values;
+    } catch (error) { fail(error.message || 'Cannot contact the database server.'); }
+  })();
+  window.addEventListener('beforeunload', event => {
+    if (active || pending.length) { event.preventDefault(); event.returnValue = ''; }
+  });
   return {
-    getItem(key){if(blocked)throw new Error('Storage unavailable');return values[key]??null;},
-    setItem(key,value){if(blocked)throw new Error('Storage unavailable');value=String(value);if(values[key]===value)return;const result=request('PUT',{version,key,value});version=result.version;values[key]=value;}
+    ready,
+    getItem(key) { if (blocked) throw new Error('Storage unavailable'); return values[key] ?? null; },
+    setItem(key, value) {
+      if (blocked) throw new Error('Storage unavailable');
+      value = String(value);
+      if (values[key] === value) return;
+      values[key] = value;
+      // Only coalesce an unsent write to the same key. Backup and reset writes
+      // remain ordered; a write already in flight cannot be replaced.
+      const last = pending[pending.length - 1];
+      if (last && last.key === key && (!active || pending.length > 1)) last.value = value;
+      else pending.push({key, value});
+      status('Saving changes…');
+      if (!active) { clearTimeout(timer); timer = setTimeout(drain, 300); }
+    },
+    flush() {
+      if (blocked) return Promise.reject(new Error('Storage unavailable'));
+      if (!active && !pending.length) return Promise.resolve();
+      clearTimeout(timer);
+      const promise = new Promise((resolve, reject) => waiters.push({resolve, reject}));
+      if (!active) void drain();
+      return promise;
+    }
   };
 })();
