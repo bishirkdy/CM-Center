@@ -20,7 +20,7 @@ app.use((req,res,next)=>{
   if(origin){
     if(!origins.has(origin))return res.status(403).json({error:'Frontend origin not allowed'});
     res.set('Access-Control-Allow-Origin',origin);res.vary('Origin');
-    res.set('Access-Control-Allow-Methods','GET,POST,PUT,OPTIONS');
+    res.set('Access-Control-Allow-Methods','GET,POST,PUT,PATCH,OPTIONS');
     res.set('Access-Control-Allow-Headers','Authorization,Content-Type,X-CM-Client');
   }
   if(req.method==='OPTIONS')return res.sendStatus(204);
@@ -30,12 +30,12 @@ app.get('/health',(_req,res)=>res.json({status:'ok'}));
 app.use('/api',(req,res,next)=>{if(req.get('X-CM-Client')!=='v252')return res.sendStatus(403);next();});
 app.use(express.json({limit:'12mb'}));
 const wrap=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
-await configureAuth(app,db,username,password,wrap);
+const {requireRole}=await configureAuth(app,db,username,password,wrap);
 app.get('/api/state',wrap(async(req,res)=>{
   const doc=await store.findOne({_id:id});res.json({version:doc?.version??0,values:doc?.values??{}});
 }));
 const keys=new Set([mainKey,mainKey+'_BEFORE_V193_RESET']);
-app.put('/api/state',wrap(async(req,res)=>{
+app.put('/api/state',requireRole('admin'),wrap(async(req,res)=>{
   const {version,key,value}=req.body??{};
   if(!Number.isSafeInteger(version)||version<0||!keys.has(key)||typeof value!=='string')return res.sendStatus(400);
   let parsed;
