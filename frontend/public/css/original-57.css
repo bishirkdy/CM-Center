@@ -1,0 +1,131 @@
+#profileTabPanel .v252verify {
+  margin-top: 8px;
+}
+
+#profileTabPanel .v252verify-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+#profileTabPanel .v252verify-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 80px;
+}
+
+#profileTabPanel .v252tick {
+  width: 30px;
+  height: 30px;
+  border: 2px solid #94a3b8;
+  border-radius: 8px;
+  background: #fff;
+  color: transparent;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#profileTabPanel .v252tick.on {
+  border-color: #15803d;
+  background: #15803d;
+  color: #fff;
+}
+
+#profileTabPanel .v252tick:hover {
+  border-color: #15803d;
+}
+
+#profileTabPanel .v252untick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #475569;
+  font-size: 12px;
+}
+
+#profileTabPanel .v252verify-main {
+  flex: 1;
+  min-width: 160px;
+  padding: 4px 0;
+}
+
+#profileTabPanel .v252active-note {
+  color: #0f172a;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+#profileTabPanel .v252active-meta {
+  margin-top: 3px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+#profileTabPanel .v252muted {
+  color: #94a3b8;
+  font-size: 12px;
+  font-style: italic;
+}
+
+#profileTabPanel .v252history-btn {
+  align-self: center;
+  margin-left: auto;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+#profileTabPanel .v252note {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+#profileTabPanel .v252note label {
+  display: block;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#profileTabPanel .v252note textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 4px;
+}
+
+#profileTabPanel .v252note-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+#profileTabPanel .v252history {
+  margin-top: 10px;
+}
+
+#profileTabPanel .v252history .pl-table {
+  font-size: 12px;
+}
+
+.v252bill-note {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  box-sizing: border-box;
+  margin-top: 4px;
+}
+
+.v252bill-note-text {
+  margin-top: 2px;
+  color: #475569;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
