@@ -1,0 +1,120 @@
+#overviewBoxesSection {
+  --ov-box-height: 120px;
+}
+
+#overviewBoxesSection .v206grid {
+  align-items: start !important;
+}
+
+#overviewBoxesSection .v206pair,
+#overviewBoxesSection .v206handover {
+  height: var(--ov-box-height);
+  min-height: var(--ov-box-height);
+  max-height: var(--ov-box-height);
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+#overviewBoxesSection .v206pair {
+  padding: 0 !important;
+}
+
+#overviewBoxesSection .v206handover {
+  padding: 12px !important;
+}
+
+#overviewBoxesSection .v206pair[aria-expanded="true"],
+#overviewBoxesSection .v206handover[aria-expanded="true"] {
+  height: auto;
+  max-height: none;
+}
+
+#overviewBoxesSection .v206slide {
+  height: 100%;
+  min-height: 0 !important;
+  padding: 12px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+#overviewBoxesSection .v206pair[aria-expanded="true"] .v206slide {
+  height: auto;
+  min-height: var(--ov-box-height) !important;
+  justify-content: flex-start;
+}
+
+#overviewBoxesSection .v206heading {
+  min-height: 20px;
+}
+
+#overviewBoxesSection .v206title {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+#overviewBoxesSection .v206count {
+  font-size: clamp(22px, 3vw, 34px) !important;
+  line-height: 1.05;
+  padding: 2px 0 !important;
+  cursor: pointer;
+}
+
+#overviewBoxesSection .v206handover .v206heading {
+  justify-content: center;
+}
+
+#overviewBoxesSection #rupeeRevealBtn {
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 4px 0 0;
+  padding: 4px 8px !important;
+  border-radius: 10px !important;
+  font-size: clamp(22px, 3.2vw, 34px) !important;
+  line-height: 1.15 !important;
+}
+
+#overviewBoxesSection .v206expand {
+  display: none !important;
+}
+
+#overviewBoxesSection .ov-db-block {
+  max-width: 100%;
+  margin: 10px auto 0;
+  padding: 8px;
+  border: 1px solid #c7d2fe;
+  border-radius: 10px;
+  background: #eef2ff;
+}
+
+#overviewBoxesSection .ov-db-title {
+  margin-bottom: 6px;
+  color: #3730a3;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  text-align: center;
+}
+
+#overviewBoxesSection .ov-db-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: 6px;
+}
+
+@media (max-width: 650px) {
+  #overviewBoxesSection {
+    --ov-box-height: 85px;
+  }
+
+  #overviewBoxesSection .v206handover {
+    padding: 10px !important;
+  }
+
+  #overviewBoxesSection .v206slide {
+    padding: 10px !important;
+  }
+}

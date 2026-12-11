@@ -709,25 +709,35 @@
       }).join('');
       const booksDetailHtml = renderOverviewTypes(bookTypes,overviewRows);
       const boxDetailHtml = bxOverview();
+      const dbBooks = state.digitalReceipts && Array.isArray(state.digitalReceipts.books) ? state.digitalReceipts.books : [];
+      const dbIssued = dbBooks.filter(b => b.status === 'Issued').length;
+      const dbCollected = dbBooks.filter(b => b.status === 'Returned').length;
+      const dbNonCollected = dbBooks.filter(b => b.status !== 'Issued' && b.status !== 'Returned').length;
+      const dbTotal = dbNonCollected + dbIssued + dbCollected;
 
       const cell=(k,v)=>`<div class="ov-cell"><div class="ov-cell-lbl">${k}</div><div class="ov-cell-val">${v}</div></div>`;
-      const details={Profile:cell('Active',activeCnt)+cell('Archive',archiveCnt)+cell('Reactive',closedCnt),People:cell('Total People',totalPeople),Books:booksDetailHtml,Box:boxDetailHtml};
+      const booksWithDb = `${booksDetailHtml}<div class="ov-db-block"><div class="ov-db-title">DB · Digital Books</div><div class="ov-db-grid">${cell('Total',dbTotal)}${cell('Non-collected',dbNonCollected)}${cell('Issued',dbIssued)}${cell('Collected',dbCollected)}</div></div>`;
+      const details={Profile:cell('Active',activeCnt)+cell('Archive',archiveCnt)+cell('Reactive',closedCnt),People:cell('Total People',totalPeople),Books:booksWithDb,Box:boxDetailHtml};
       const counts={Profile:totalProf,People:totalPeople,Books:totalBooks,Box:totalBoxes};
-      const pair=(keys,side)=>`<section class="v206pair" data-side="${side}">${keys.map((k,i)=>`<div class="v206slide" id="card${k}" ${i!==v206Index[side]?'hidden':''}><div class="v206heading"><button type="button" data-v206nav="${k}">${k}</button><button type="button" data-v206arrow="${side}" aria-label="Switch to ${keys[1-i]}">›</button></div><div class="v206count" data-v206nav="${k}">${counts[k]}</div><button type="button" class="v206expand" data-v206expand="${side}">${v206Expanded[side]?'−':'+'}</button><div class="ov-details" ${v206Expanded[side]?'':'hidden'}>${details[k]}</div></div>`).join('')}</section>`;
-      return `<div id="overviewBoxesSection" class="ov-section-wrap"><div class="v206grid">${pair(['Profile','People'],0)}<section id="cardHandOver" class="v206handover"><div class="v206heading"><button type="button" data-v206nav="Handover">Handover</button></div><button type="button" id="rupeeRevealBtn" class="rupee-badge" aria-pressed="${handOverAmtVisible}">${handOverAmtVisible?esc(money(handOverTotal)):'₹'}</button><div id="v153LiveAmounts"></div></section>${pair(['Books','Box'],1)}</div></div>`;
+      const pair=(keys,side)=>`<section class="v206pair" data-side="${side}" role="button" tabindex="0" aria-expanded="${v206Expanded[side]}">${keys.map((k,i)=>`<div class="v206slide" id="card${k}" ${i!==v206Index[side]?'hidden':''}><div class="v206heading"><span class="v206title">${k}</span><button type="button" data-v206arrow="${side}" aria-label="Switch to ${keys[1-i]}">›</button></div><div class="v206count">${counts[k]}</div><div class="ov-details" ${v206Expanded[side]?'':'hidden'}>${details[k]}</div></div>`).join('')}</section>`;
+      return `<div id="overviewBoxesSection" class="ov-section-wrap"><div class="v206grid">${pair(['Profile','People'],0)}<section id="cardHandOver" class="v206handover" role="button" tabindex="0" aria-expanded="${ovExpanded.HandOver}"><div class="v206heading"><span class="v206title">Handover</span></div><button type="button" id="rupeeRevealBtn" class="rupee-badge" aria-pressed="${handOverAmtVisible}">${handOverAmtVisible?esc(money(handOverTotal)):'₹'}</button><div id="v153LiveAmounts" ${ovExpanded.HandOver?'':'hidden'}></div></section>${pair(['Books','Box'],1)}</div></div>`;
     }
     let v206Index=[0,0],v206Expanded=[false,false],v206Timer=null;
     function bindOverviewBoxEvents(){
       clearInterval(v206Timer);
       const root=document.getElementById('overviewBoxesSection');if(!root)return;
       const show=(side)=>{root.querySelectorAll(`[data-side="${side}"] .v206slide`).forEach((el,i)=>el.hidden=i!==v206Index[side]);};
-      const toggle=side=>{v206Expanded[side]=!v206Expanded[side];root.querySelectorAll(`[data-side="${side}"] .ov-details`).forEach(el=>el.hidden=!v206Expanded[side]);root.querySelectorAll(`[data-v206expand="${side}"]`).forEach(el=>el.textContent=v206Expanded[side]?'−':'+');};
-      let clickTimer;root.querySelectorAll('[data-v206nav]').forEach(el=>{el.onclick=()=>{clearTimeout(clickTimer);const k=el.dataset.v206nav;clickTimer=setTimeout(()=>goTab(k==='Books'?'Book':k),260);};});
-      root.querySelectorAll('.v206pair').forEach(el=>el.ondblclick=e=>{if(e.target.closest('[data-v206arrow],[data-v206expand]'))return;clearTimeout(clickTimer);toggle(Number(el.dataset.side));});
-      root.querySelectorAll('[data-v206arrow]').forEach(el=>el.onclick=()=>{const i=Number(el.dataset.v206arrow);v206Index[i]=1-v206Index[i];show(i);});
-      root.querySelectorAll('[data-v206expand]').forEach(el=>el.onclick=()=>toggle(Number(el.dataset.v206expand)));
+      const setPair=(side,on)=>{v206Expanded[side]=on;root.querySelectorAll(`[data-side="${side}"] .ov-details`).forEach(el=>el.hidden=!on);const box=root.querySelector(`[data-side="${side}"]`);if(box)box.setAttribute('aria-expanded',String(on));};
+      const togglePair=side=>setPair(side,!v206Expanded[side]);
+      const setHandover=on=>{ovExpanded.HandOver=on;const box=document.getElementById('cardHandOver');if(box)box.setAttribute('aria-expanded',String(on));if(typeof v153Live==='function')v153Live();};
+      const isControl=e=>e.target.closest('button,a,input,select,textarea,label,#rupeeRevealBtn');
+      root.querySelectorAll('.v206pair').forEach(el=>{const side=Number(el.dataset.side);el.addEventListener('click',e=>{if(isControl(e))return;togglePair(side);});el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!isControl(e)){e.preventDefault();togglePair(side);}});});
+      root.querySelectorAll('[data-v206arrow]').forEach(el=>el.onclick=e=>{e.stopPropagation();const i=Number(el.dataset.v206arrow);v206Index[i]=1-v206Index[i];show(i);});
+      const hand=document.getElementById('cardHandOver');
+      if(hand){hand.addEventListener('click',e=>{if(e.target.closest('#rupeeRevealBtn'))return;setHandover(!ovExpanded.HandOver);});hand.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('#rupeeRevealBtn')){e.preventDefault();setHandover(!ovExpanded.HandOver);}});}
       v206Timer=setInterval(()=>{if(!root.isConnected){clearInterval(v206Timer);return;}for(let i=0;i<2;i++){if(!v206Expanded[i]&&!root.querySelector(`[data-side="${i}"]:hover`)){v206Index[i]=1-v206Index[i];show(i);}}},7000);
-      ovExpanded.HandOver=true;const btn=document.getElementById('rupeeRevealBtn');if(btn)btn.onclick=()=>{handOverAmtVisible=!handOverAmtVisible;v153Live();btn.setAttribute('aria-pressed',String(handOverAmtVisible));};queueMicrotask(v153Live);
+      const btn=document.getElementById('rupeeRevealBtn');if(btn)btn.onclick=e=>{e.stopPropagation();handOverAmtVisible=!handOverAmtVisible;btn.setAttribute('aria-pressed',String(handOverAmtVisible));if(typeof v153Live==='function')v153Live();};
+      if(typeof v153Live==='function')v153Live();
     }
 
     function parseAnyDateMs(s) {
