@@ -10,6 +10,10 @@ Plain HTML/CSS/JavaScript frontend, independent Express/MongoDB backend. No Reac
 4. Sign in using the `APP_ADMIN_USER` and `APP_ADMIN_PASSWORD` values in backend/.env. This account is seeded once into `cm_v252_users` and is not overwritten on later starts. Sessions expire after 8 hours. `Logout` waits for pending saves before revoking the session and clearing it from the browser.
 5. API test: `cd backend` then `npm test` after npm ci. Tests use an in-memory mock, not Atlas. Frontend storage/loader tests: `cd frontend` then `npm test`.
 
+## Staff accounts and roles
+
+The seeded administrator opens the Administration panel (the small icon beside the clock), unlocks it with the local administration PIN, and uses **Users** to create, disable or update staff accounts. Roles are `admin`, `office`, `management`, `field_executive` and `cashier`. A staff account may be linked to one business profile, which later phases use to scope "own" data. Roles are stored in the session and enforced by the API; changing a role, password or active state revokes that user's existing sessions. At least one active administrator must remain. Until each feature has its scoped API, non-administrator roles are read-only on the shared snapshot and only see the navigation groups assigned to their role; their view settings stay in the current browser tab.
+
 ## Deploy backend on Render
 
 Push the source to a private Git repository (never force-add `.env`). Create a Node Web Service from the repo, with root directory `backend`, build command `npm ci`, start command `npm start`, health check path `/health`. A root `render.yaml` is also supplied. Set environment variables in the Render dashboard:

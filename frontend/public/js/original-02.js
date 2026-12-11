@@ -574,6 +574,7 @@
     // V193: one-time opening balance reset, preserving original history and inventory.
     let openingResetAccepted = false;
     if (!state.v193OpeningReset && (hasStoredState || state.profiles.length || state.people.length)
+        && (typeof cmIsAdmin !== 'function' || cmIsAdmin())
         && window.confirm('Legacy opening balances have not been reset. Apply the V193 opening-balance reset now? A backup will be saved first. Cancel to open without changing any records.')) {
       const backupKey=STORAGE_KEY+'_BEFORE_V193_RESET';
       let backupOK=false;
@@ -645,10 +646,22 @@
       renderView();
     }
 
+    const ROLE_TABS = {
+      office: [['Contacts',['Profile']],['Transactions',['Digital Receipts']],['Search',['Search']]],
+      management: [['Transactions',['Digital Receipts']]],
+      field_executive: [['Contacts',['Profile']]],
+      cashier: [['Accounts',['Handover']],['Transactions',['Digital Receipts']]]
+    };
+    function allowedTabs() {
+      const role = typeof cmRole === 'function' ? cmRole() : '';
+      const groups = ROLE_TABS[role];
+      return groups ? groups.flatMap(group => group[1]) : null;
+    }
     function renderTabs() {
       const bar = document.getElementById("tabsBar");
       if (!bar) return;
-      const groups = [['Overview',['Overview']],['Contacts',['Profile','People']],['Inventory',['Book','Box']],['Transactions',['Bill','Payments','Voucher','Digital Receipts']],['Accounts',['Day Book','Cash Book','Handover']],['Management',['Category','Status','Reports','Special Note']],['Resources',['Resources']],['Search',['Search']]];
+      const allGroups = [['Overview',['Overview']],['Contacts',['Profile','People']],['Inventory',['Book','Box']],['Transactions',['Bill','Payments','Voucher','Digital Receipts']],['Accounts',['Day Book','Cash Book','Handover']],['Management',['Category','Status','Reports','Special Note']],['Resources',['Resources']],['Search',['Search']]];
+      const groups = ROLE_TABS[typeof cmRole === 'function' ? cmRole() : ''] || allGroups;
       const current=groups.find(g=>g[0]===v164Group)||groups.find(g=>g[1].includes(state.activeTab))||groups[0];
       const button=(cfg,label,attr,active)=>`<button type="button" ${attr}="${esc(label)}" style="--tab-bg:${cfg.bg};--tab-border:${cfg.border};--tab-ink:${cfg.ink};--tab-active-bg:${cfg.activeBg}" class="tab-btn ${active?'active':''}">${cfg.svg}<span>${esc(label)}</span></button>`;
       bar.innerHTML=groups.map(g=>button(TAB_CONFIG.find(c=>c.name===g[1][0]),g[0],'data-v163-group',g[0]==='Overview'?v209Overview:g===current)).join('');
@@ -4698,6 +4711,11 @@ function v104Reports(){
 
     function renderView() {
       if(typeof v203Stash === "function") {v203Stash();v203Stash=null;}
+      const allowed = allowedTabs();
+      if (allowed && !allowed.includes(state.activeTab)) {
+        document.getElementById("appRoot").innerHTML = `<div class="card"><h3>Access restricted</h3><p>Your role can open: ${allowed.map(name=>esc(name)).join(', ')}.</p></div>`;
+        return;
+      }
       if(v164Group){document.getElementById("appRoot").innerHTML=v209Overview?buildOverviewBoxesHtml():"";bindOverviewBoxEvents();return;}
       switch (state.activeTab) {
         case "Overview": renderOverview(); break;

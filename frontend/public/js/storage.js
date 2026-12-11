@@ -12,6 +12,9 @@ const cmStorage = (() => {
     try { return JSON.stringify(project(JSON.parse(a))) === JSON.stringify(project(JSON.parse(b))); }
     catch { return false; }
   };
+  // Until a feature has its own scoped API, only administrators may write the
+  // shared snapshot. Other roles keep their view state locally in this tab.
+  const canWrite = () => typeof window.cmCan !== 'function' || window.cmCan('admin');
   if (!token) { blocked = true; location.replace('/login.html'); }
 
   function status(message) {
@@ -137,11 +140,12 @@ const cmStorage = (() => {
         } catch { /* Session storage limits must not prevent business saves. */ }
         if (values[key] && sameBusiness(values[key], value)) { values[key] = value; return; }
       }
+      values[key] = value;
+      if (!canWrite()) { status('Read-only role'); return; }
       if (operation === 'state-save') {
         const frames = [...(new Error().stack || '').matchAll(/original-(\d+)\.js:(\d+)/g)];
         if (frames.length > 1) operation = 'original-' + frames[1][1] + '-' + frames[1][2];
       }
-      values[key] = value;
       // Only coalesce an unsent write to the same key. Backup and reset writes
       // remain ordered; a write already in flight cannot be replaced.
       const last = pending[pending.length - 1];

@@ -4,7 +4,7 @@
   const root = document.getElementById('appRoot');
   root.textContent = 'Loading saved data…';
   try {
-    await cmStorage.ready;
+    await Promise.all([cmStorage.ready, cmAuth.ready]);
     root.textContent = '';
     const scripts = [];
     for (let i = 1; i <= 28; i++) {

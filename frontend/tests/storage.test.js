@@ -31,7 +31,7 @@ function setup(handler, tabStore = new Map()) {
     }
   };
   runInNewContext(source + '\nglobalThis.storage = cmStorage;', context);
-  return {storage:context.storage, requests, elements, downloads};
+  return {storage:context.storage, requests, elements, downloads, context};
 }
 
 const ok = data => ({ok:true, status:200, json:async () => data});
@@ -138,6 +138,19 @@ test('fresh state is initialized in memory without an automatic write', async ()
   storage.setItem(key, '{"profiles":[],"activeTab":"Book"}', 'navigation');
   await storage.flush();
   assert.equal(requests.length, 1);
+});
+
+test('non-admin roles keep view changes local and never write the shared snapshot', async () => {
+  const key = 'CM_MEMORIAL_CENTRE_MADAVOOR_V165_PROFILE_PEOPLE_ONLY';
+  const {storage, requests, elements, context} = setup(() => ok({version:4,values:{[key]:JSON.stringify({profiles:[],activeTab:'Overview'})}}));
+  await storage.ready;
+  context.window.cmCan = () => false;
+  storage.setBaseline(key, storage.getItem(key));
+  storage.setItem(key, JSON.stringify({profiles:[{id:'1'}],activeTab:'Reports'}), 'state-save');
+  await storage.flush();
+  assert.equal(requests.length, 1);
+  assert.equal(elements.cmSaveStatus.textContent, 'Read-only role');
+  assert.equal(JSON.parse(storage.getItem(key)).activeTab, 'Reports');
 });
 
 test('view settings and unfinished drafts survive a refresh in the same tab without an API write', async () => {

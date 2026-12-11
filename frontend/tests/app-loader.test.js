@@ -10,6 +10,7 @@ test('waits for database load and requests the original scripts in order without
   const root = {textContent:''}, scripts = [];
   const context = {
     cmStorage:{ready:new Promise(resolve => {ready = resolve;})},
+    cmAuth:{ready:Promise.resolve()},
     document:{
       getElementById:() => root,
       createElement:() => ({}),
