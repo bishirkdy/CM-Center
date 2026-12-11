@@ -1,0 +1,5 @@
+.sal-custom-row{grid-template-columns:92px minmax(0,1fr) minmax(0,1fr) auto}
+.sal-group-field select{width:100%;min-height:38px;padding:8px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#17365d;font-weight:700;box-sizing:border-box}
+.sal-groups-note{margin:10px 0 0;padding:8px 10px;border:1px solid #bae6fd;border-radius:8px;background:#f0f9ff;color:#0c4a6e;font-size:13px}
+.v231hint{margin:10px 0 0!important;padding:8px 10px;border-radius:8px;background:#f1f5f9;color:#334155!important;font-size:12px!important}
+@media (max-width:720px){.sal-custom-row{grid-template-columns:1fr}}
