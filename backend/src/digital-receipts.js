@@ -58,7 +58,11 @@ export function registerDigitalReceiptRoutes(app,store,requireRole,wrap){
       if(!p||!allowedProfile(p))return {status:404,error:'Profile not available.'};
       if(!authorize(req,p)||req.user.role==='cashier')return {status:403,error:'Forbidden'};
       const previous=d.receipts.find(x=>x.requestId===requestId);
-      if(previous)return String(previous.pid)===String(profileId)&&String(previous.bookId)===String(bookId)&&previous.name===String(name).trim()&&previous.cash===cashAmount&&previous.bank===bankAmount?{duplicate:true,record:previous}:{status:409,error:'Request ID already used for a different payment.'};
+      if(previous){
+        const requested=Array.isArray(purposes)?purposes.map(x=>({id:x.id,amount:x.amount==null?amount(cashAmount+bankAmount):amount(x.amount)})):[];
+        const saved=(previous.purposes||[]).map(x=>({id:x.id,amount:x.amount}));
+        return String(previous.pid)===String(profileId)&&String(previous.bookId)===String(bookId)&&previous.name===String(name).trim()&&previous.cash===cashAmount&&previous.bank===bankAmount&&JSON.stringify(requested)===JSON.stringify(saved)?{duplicate:true,record:previous}:{status:409,error:'Request ID already used for a different payment.'};
+      }
       const book=d.books.find(x=>String(x.id)===String(bookId)&&String(x.pid)===String(profileId));
       if(!book||book.status!=='Issued')return {status:409,error:'Book is not currently issued to this profile.'};
       let allocations=[];

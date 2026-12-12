@@ -134,6 +134,7 @@ test('scoped Digital Receipt payments consume leaves once and cashier hands over
   assert.equal((await pay({...entry,requestId:'receipt-bad-sum',purposes:[{id:'DP_common-001',amount:200}]})).status,400);
   const first=await pay(entry);assert.equal(first.status,200);assert.equal((await first.json()).record.leaf,10);
   const duplicate=await pay(entry);assert.equal((await duplicate.json()).duplicate,true);
+  assert.equal((await pay({...entry,purposes:[{id:'DP_common-001',amount:100},{id:'DP_private-001',amount:30}]})).status,409);
   const second=await pay({...entry,requestId:'receipt-two'});assert.equal((await second.json()).record.leaf,11);
   assert.equal((await pay({...entry,requestId:'receipt-three'})).status,409);
   const own=await (await request('/api/digital-receipts/P1',{headers:office})).json();
