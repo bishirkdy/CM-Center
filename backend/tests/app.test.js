@@ -107,3 +107,46 @@ test('auth, CORS, roles and state persistence (in-memory DB)',async()=>{
   assert.equal((await request('/api/state',{headers})).status,401);
  }finally{await close();}
 });
+
+test('scoped Digital Receipt payments consume leaves once and cashier hands over once',async()=>{
+ const {request,login,close}=await start();
+ try{
+  const admin=(await login()).data,ah={Authorization:`Bearer ${admin.token}`};
+  const key='CM_MEMORIAL_CENTRE_MADAVOOR_V165_PROFILE_PEOPLE_ONLY';
+  const state={profiles:[{id:'P1',name:'Office One',subData:{work:{department:'Office'}}},{id:'P2',name:'Management Two',subData:{work:{department:'Management'}}}],digitalReceipts:{books:[{id:'B1',pid:'P1',type:'Donation',no:3,first:10,last:11,status:'Issued'},{id:'B2',pid:'P2',type:'Donation',no:4,first:20,last:20,status:'Issued'}],receipts:[],moves:[],handover:[]}};
+  assert.equal((await request('/api/state',{method:'PUT',headers:ah,body:JSON.stringify({version:0,key,value:JSON.stringify(state)})})).status,200);
+  for(const [username,role,profileId] of [['office1','office','P1'],['management1','management','P2'],['cashier1','cashier',null]]){
+   assert.equal((await request('/api/users',{method:'POST',headers:ah,body:JSON.stringify({username,password:'staff-password-123',role,profileId})})).status,201);
+  }
+  const office={Authorization:`Bearer ${(await login('office1','staff-password-123')).data.token}`};
+  const management={Authorization:`Bearer ${(await login('management1','staff-password-123')).data.token}`};
+  const cashier={Authorization:`Bearer ${(await login('cashier1','staff-password-123')).data.token}`};
+  assert.equal((await request('/api/digital-receipts/P2',{headers:office})).status,403);
+  assert.equal((await request('/api/digital-receipts/P1',{headers:office})).status,200);
+  const entry={profileId:'P1',bookId:'B1',requestId:'receipt-one',name:'Customer',mobile:'1234567890',place:'Town',description:'Donation',cash:100,bank:50};
+  assert.equal((await request('/api/digital-receipts/payments',{method:'POST',headers:management,body:JSON.stringify(entry)})).status,403);
+  const pay=body=>request('/api/digital-receipts/payments',{method:'POST',headers:office,body:JSON.stringify(body)});
+  const first=await pay(entry);assert.equal(first.status,200);assert.equal((await first.json()).record.leaf,10);
+  const duplicate=await pay(entry);assert.equal((await duplicate.json()).duplicate,true);
+  const second=await pay({...entry,requestId:'receipt-two'});assert.equal((await second.json()).record.leaf,11);
+  assert.equal((await pay({...entry,requestId:'receipt-three'})).status,409);
+  const own=await (await request('/api/digital-receipts/P1',{headers:office})).json();
+  assert.equal(own.receipts.length,2);assert.equal(own.books[0].status,'Collected');
+  assert.equal(own.moves.filter(x=>x.automatic).length,1);
+  const officeState=await (await request('/api/state',{headers:office})).json();
+  const officeView=JSON.parse(officeState.values[key]);
+  assert.deepEqual(officeView.profiles.map(p=>p.id),['P1']);
+  assert.deepEqual(officeView.digitalReceipts.books.map(b=>b.id),['B1']);
+  assert.equal(officeView.digitalReceipts.receipts.length,2);
+  const managerView=JSON.parse((await (await request('/api/state',{headers:management})).json()).values[key]);
+  assert.deepEqual(managerView.profiles.map(p=>p.id),['P2']);
+  assert.equal(managerView.digitalReceipts.receipts.length,0);
+  const hand=body=>request('/api/digital-receipts/handover',{method:'POST',headers:cashier,body:JSON.stringify(body)});
+  assert.equal((await request('/api/digital-receipts/handover',{method:'POST',headers:office,body:JSON.stringify({profileId:'P1',requestId:'handover-one'})})).status,403);
+  const done=await hand({profileId:'P1',requestId:'handover-one'});assert.equal(done.status,200);
+  const handover=(await done.json()).record;
+  assert.deepEqual([handover.cash,handover.bank,handover.total,handover.cashier,handover.status],[200,100,300,'cashier1','Completed']);
+  assert.equal((await (await hand({profileId:'P1',requestId:'handover-one'})).json()).duplicate,true);
+  assert.equal((await hand({profileId:'P1',requestId:'handover-two'})).status,409);
+ }finally{await close();}
+});

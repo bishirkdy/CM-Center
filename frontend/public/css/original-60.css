@@ -1,0 +1,29 @@
+.v256-shell{padding:16px;border-radius:14px;background:#f7f9fc;color:#183248}
+.v256-shell h2,.v256-shell h3{margin:8px 0 14px;color:#164e63}
+.v256-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.v256-tabs button{border:1px solid #82b9d1;border-radius:12px;padding:14px;background:#e4f4fb;color:#164e63;font-weight:800;cursor:pointer}
+.v256-tabs button.active{background:linear-gradient(120deg,#164e63,#0d7490);color:#fff}
+.v256-tabs button:disabled{opacity:.5;cursor:not-allowed}
+.v256-select,.v256-form label,.v256-filters label{display:grid;gap:5px;font-size:13px;font-weight:700;color:#334155}
+.v256-select{max-width:500px;margin:0 0 16px}
+.v256-shell input,.v256-shell select{border:1px solid #b9c9d8;border-radius:8px;padding:9px;box-sizing:border-box;width:100%;background:#fff}
+.v256-shell button[data-pay],.v256-shell button[data-done],.v256-shell button[data-create],.v256-shell button[data-issue],.v256-actions button{border:0;border-radius:9px;padding:11px 16px;background:#087f68;color:#fff;font-weight:800;cursor:pointer}
+.v256-shell button:disabled{opacity:.55;cursor:not-allowed}
+.v256-book-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin:12px 0 18px}
+.v256-book{display:grid;gap:6px;text-align:left;border:1px solid #a9c6dd;border-radius:12px;background:#eaf5ff;color:#164e63;padding:13px;cursor:pointer}
+.v256-book.selected{outline:3px solid #0d7490}
+.v256-book input{width:auto}
+.v256-book small{color:#475569}
+.v256-tag{font-size:12px;font-weight:800}
+.v256-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;padding:14px;margin-bottom:14px;background:#fff;border:1px solid #d8e3ed;border-radius:12px}
+.v256-form h3{grid-column:1/-1;margin:0}
+.v256-amounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.v256-amounts>div,.v256-amounts>span{display:grid;gap:5px;padding:14px;border-radius:12px;background:#e8f4ff;color:#164e63;font-weight:700}
+.v256-amounts strong{font-size:22px}
+.v256-amounts .v256-cash{background:#dcfce7;color:#166534}
+.v256-amounts .v256-total,.v256-total{background:#fef3c7;color:#92400e;padding:12px;border-radius:9px}
+.v256-filters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.v256-receipt{border:2px solid #164e63;background:#fff;border-radius:12px;padding:20px;margin:15px 0;max-width:650px}
+.v256-receipt h2{color:#164e63}
+.v256-actions{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){.v256-shell{padding:10px}.v256-tabs button{padding:10px}.v256-form{grid-template-columns:1fr}.v256-book-list{grid-template-columns:1fr}}

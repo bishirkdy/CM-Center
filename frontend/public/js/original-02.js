@@ -711,8 +711,8 @@
       const boxDetailHtml = bxOverview();
       const dbBooks = state.digitalReceipts && Array.isArray(state.digitalReceipts.books) ? state.digitalReceipts.books : [];
       const dbIssued = dbBooks.filter(b => b.status === 'Issued').length;
-      const dbCollected = dbBooks.filter(b => b.status === 'Returned').length;
-      const dbNonCollected = dbBooks.filter(b => b.status !== 'Issued' && b.status !== 'Returned').length;
+      const dbCollected = dbBooks.filter(b => b.status === 'Returned' || b.status === 'Collected').length;
+      const dbNonCollected = dbBooks.filter(b => !['Issued','Returned','Collected'].includes(b.status)).length;
       const dbTotal = dbNonCollected + dbIssued + dbCollected;
 
       const cell=(k,v)=>`<div class="ov-cell"><div class="ov-cell-lbl">${k}</div><div class="ov-cell-val">${v}</div></div>`;

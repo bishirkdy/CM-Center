@@ -1,6 +1,7 @@
 import express from 'express';
 import { isDeepStrictEqual } from 'node:util';
 import { configureAuth } from './auth.js';
+import { registerDigitalReceiptRoutes } from './digital-receipts.js';
 const mainKey='CM_MEMORIAL_CENTRE_MADAVOOR_V165_PROFILE_PEOPLE_ONLY';
 const uiKeys=new Set(['activeTab','overviewRibbonOpen','issueBookOwner','issueBoxOwner','issueDraftBooks','issueDraftBoxes']);
 const businessState=value=>Object.fromEntries(Object.entries(value).filter(([key])=>!key.endsWith('Ui')&&!uiKeys.has(key)));
@@ -31,8 +32,23 @@ app.use('/api',(req,res,next)=>{if(req.get('X-CM-Client')!=='v252')return res.se
 app.use(express.json({limit:'12mb'}));
 const wrap=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
 const {requireRole}=await configureAuth(app,db,username,password,wrap);
+registerDigitalReceiptRoutes(app,store,requireRole,wrap);
 app.get('/api/state',wrap(async(req,res)=>{
-  const doc=await store.findOne({_id:id});res.json({version:doc?.version??0,values:doc?.values??{}});
+  const doc=await store.findOne({_id:id});
+  if(req.user.role==='admin')return res.json({version:doc?.version??0,values:doc?.values??{}});
+  if(!doc?.values?.[mainKey])return res.json({version:doc?.version??0,values:{}});
+  const saved=JSON.parse(doc.values[mainKey]),role=req.user.role,pid=String(req.user.profileId||'');
+  const scoped=(list)=>Array.isArray(list)?list.filter(x=>String(x.pid||x.profileId)===pid):[];
+  const profiles=role==='cashier'
+    ?(saved.profiles||[]).filter(p=>['office','management'].includes(String(p.subData?.work?.department||'').trim().toLowerCase())).map(p=>({id:p.id,name:p.name,subData:{work:{department:p.subData.work.department}}}))
+    :(saved.profiles||[]).filter(p=>String(p.id)===pid&&(!['office','management'].includes(role)||role===String(p.subData?.work?.department||'').trim().toLowerCase()));
+  const digital=saved.digitalReceipts||{};
+  const receipts=role==='cashier'?digital.receipts||[]:scoped(digital.receipts);
+  const handover=role==='cashier'?digital.handover||[]:scoped(digital.handover);
+  const books=role==='cashier'?[]:scoped(digital.books);
+  const moves=role==='cashier'?[]:scoped(digital.moves);
+  const projected={profiles,digitalReceipts:{books,receipts,handover,moves}};
+  res.json({version:doc.version,values:{[mainKey]:JSON.stringify(projected)}});
 }));
 const keys=new Set([mainKey,mainKey+'_BEFORE_V193_RESET']);
 app.put('/api/state',requireRole('admin'),wrap(async(req,res)=>{

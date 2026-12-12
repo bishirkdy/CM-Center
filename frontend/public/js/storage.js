@@ -161,6 +161,13 @@ const cmStorage = (() => {
       const promise = new Promise((resolve, reject) => waiters.push({resolve, reject}));
       if (!active) void drain();
       return promise;
+    },
+    async refresh() {
+      await this.flush();
+      const result = await request('GET');
+      version = result.version;
+      values = result.values;
+      return result;
     }
   };
 })();
