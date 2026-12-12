@@ -10,7 +10,7 @@ export function registerDigitalReceiptRoutes(app,store,requireRole,wrap){
   async function update(mutator,res){
     for(let attempt=0;attempt<5;attempt++){
       const {doc,state}=await load();if(!doc||!state)return res.status(409).json({error:'Initialize the shared state before recording receipts.'});
-      const d=state.digitalReceipts??={};for(const key of ['books','receipts','moves','handover','purposes'])d[key]??=[];
+      const d=state.digitalReceipts??={};for(const key of ['books','receipts','moves','handover','purposes','models'])d[key]??=[];
       const result=mutator(state,d);
       if(result.status)return res.status(result.status).json({error:result.error});
       if(result.duplicate)return res.json({ok:true,duplicate:true,record:result.record,version:doc.version});
@@ -27,7 +27,7 @@ export function registerDigitalReceiptRoutes(app,store,requireRole,wrap){
     if(!p||!allowedProfile(p))return res.status(404).json({error:'Profile not available.'});
     if(!authorize(req,p))return res.status(403).json({error:'Forbidden'});
     const d=state.digitalReceipts||{},own=list=>(list||[]).filter(x=>String(x.pid)===pid);
-    return res.json({profile:{id:p.id,name:p.name,department:p.subData.work.department},books:own(d.books),receipts:own(d.receipts),handover:own(d.handover),moves:own(d.moves),purposes:(d.purposes||[]).filter(x=>!x.ownerId||req.user.role==='admin'||String(x.ownerId)===pid),message:d.message||''});
+    return res.json({profile:{id:p.id,name:p.name,department:p.subData.work.department},books:own(d.books),receipts:own(d.receipts),handover:own(d.handover),moves:own(d.moves),purposes:(d.purposes||[]).filter(x=>!x.ownerId||req.user.role==='admin'||String(x.ownerId)===pid),models:(d.models||[]),message:d.message||''});
   }));
   app.post('/api/digital-receipts/purposes',requireRole('admin','office','management'),wrap(async(req,res)=>{
     const {requestId,name}=req.body||{};
@@ -85,7 +85,8 @@ export function registerDigitalReceiptRoutes(app,store,requireRole,wrap){
       const used=new Set(d.receipts.filter(x=>String(x.bookId)===String(bookId)||(!x.bookId&&String(x.pid)===String(profileId)&&String(x.book)===String(book.no))).map(x=>Number(x.leaf)));
       let leaf=first;while(leaf<=last&&used.has(leaf))leaf++;
       if(leaf>last)return {status:409,error:'All leaves are already used.'};
-      const record={id:'DR_'+requestId,requestId,bookId:book.id,pid:String(profileId),book:book.no,type:book.type,leaf,date:today(),at:new Date().toISOString(),name:String(name).trim(),mobile:String(mobile||'').trim(),place:String(place||'').trim(),description:String(description||'').trim(),cash:cashAmount,bank:bankAmount,purposes:allocations,receiver:req.user.username};
+      const model=(d.models||[]).filter(x=>String(x.type).toLowerCase()===String(book.type).toLowerCase()).at(-1);
+      const record={id:'DR_'+requestId,requestId,bookId:book.id,pid:String(profileId),book:book.no,type:book.type,leaf,date:today(),at:new Date().toISOString(),name:String(name).trim(),mobile:String(mobile||'').trim(),place:String(place||'').trim(),description:String(description||'').trim(),cash:cashAmount,bank:bankAmount,purposes:allocations,receiver:req.user.username,modelId:model?.id||null};
       d.receipts.push(record);
       if(leaf===last){book.status='Collected';book.returnedAt=new Date().toISOString();d.moves.push({id:'DR_RETURN_'+requestId,pid:String(profileId),date:record.date,at:book.returnedAt,kind:'Return',automatic:true,ids:[book.id],cash:0});}
       return {record};

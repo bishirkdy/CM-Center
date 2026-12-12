@@ -7,7 +7,7 @@
     await Promise.all([cmStorage.ready, cmAuth.ready]);
     root.textContent = '';
     const scripts = [];
-    for (let i = 1; i <= 31; i++) {
+    for (let i = 1; i <= 32; i++) {
       const path = '/js/original-' + String(i).padStart(2, '0') + '.js';
       scripts.push(new Promise((resolve, reject) => {
         const script = document.createElement('script');

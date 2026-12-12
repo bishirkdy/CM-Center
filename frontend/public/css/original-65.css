@@ -1,0 +1,9 @@
+.v261-model-panel{grid-column:1/-1;display:grid;gap:12px;background:#f8fafc;border:1px solid #a5c8da;border-radius:12px;padding:14px}
+.v261-model-panel h3{margin:0}
+.v261-position-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:7px;max-height:240px;overflow:auto}
+.v261-position-grid label{font-size:11px}
+.v261-position-grid input{padding:5px}
+.v261-model-panel>button{justify-self:start;border:0;border-radius:9px;background:#0d7490;color:white;font-weight:700;padding:10px;cursor:pointer}
+.v261-model-panel [data-model-preview]{overflow:auto}
+.v261-model{box-shadow:0 6px 22px #17365d20}
+@media print{.v261-model{box-shadow:none!important}}

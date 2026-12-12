@@ -48,7 +48,7 @@ app.get('/api/state',wrap(async(req,res)=>{
   const books=role==='cashier'?[]:scoped(digital.books);
   const moves=role==='cashier'?[]:scoped(digital.moves);
   const purposes=role==='cashier'?[]:(digital.purposes||[]).filter(x=>!x.ownerId||String(x.ownerId)===pid);
-  const projected={profiles,digitalReceipts:{books,receipts,handover,moves,purposes,message:digital.message||''}};
+  const projected={profiles,digitalReceipts:{books,receipts,handover,moves,purposes,models:digital.models||[],message:digital.message||''}};
   res.json({version:doc.version,values:{[mainKey]:JSON.stringify(projected)}});
 }));
 const keys=new Set([mainKey,mainKey+'_BEFORE_V193_RESET']);

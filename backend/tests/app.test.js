@@ -113,7 +113,7 @@ test('scoped Digital Receipt payments consume leaves once and cashier hands over
  try{
   const admin=(await login()).data,ah={Authorization:`Bearer ${admin.token}`};
   const key='CM_MEMORIAL_CENTRE_MADAVOOR_V165_PROFILE_PEOPLE_ONLY';
-  const state={profiles:[{id:'P1',name:'Office One',subData:{work:{department:'Office'}}},{id:'P2',name:'Management Two',subData:{work:{department:'Management'}}}],digitalReceipts:{books:[{id:'B1',pid:'P1',type:'Donation',no:3,first:10,last:11,status:'Issued'},{id:'B2',pid:'P2',type:'Donation',no:4,first:20,last:20,status:'Issued'}],receipts:[],moves:[],handover:[]}};
+  const state={profiles:[{id:'P1',name:'Office One',subData:{work:{department:'Office'}}},{id:'P2',name:'Management Two',subData:{work:{department:'Management'}}}],digitalReceipts:{books:[{id:'B1',pid:'P1',type:'Donation',no:3,first:10,last:11,status:'Issued'},{id:'B2',pid:'P2',type:'Donation',no:4,first:20,last:20,status:'Issued'}],receipts:[],moves:[],handover:[],models:[{id:'M1',type:'Donation',image:'data:image/png;base64,dGVzdA=='}]}};
   assert.equal((await request('/api/state',{method:'PUT',headers:ah,body:JSON.stringify({version:0,key,value:JSON.stringify(state)})})).status,200);
   for(const [username,role,profileId] of [['office1','office','P1'],['management1','management','P2'],['cashier1','cashier',null]]){
    assert.equal((await request('/api/users',{method:'POST',headers:ah,body:JSON.stringify({username,password:'staff-password-123',role,profileId})})).status,201);
@@ -132,7 +132,7 @@ test('scoped Digital Receipt payments consume leaves once and cashier hands over
   const pay=body=>request('/api/digital-receipts/payments',{method:'POST',headers:office,body:JSON.stringify(body)});
   assert.equal((await pay({...entry,requestId:'receipt-bad-private',purposes:[{id:'DP_private-002',amount:50}]})).status,400);
   assert.equal((await pay({...entry,requestId:'receipt-bad-sum',purposes:[{id:'DP_common-001',amount:200}]})).status,400);
-  const first=await pay(entry);assert.equal(first.status,200);assert.equal((await first.json()).record.leaf,10);
+  const first=await pay(entry);assert.equal(first.status,200);const firstRecord=(await first.json()).record;assert.equal(firstRecord.leaf,10);assert.equal(firstRecord.modelId,'M1');
   const duplicate=await pay(entry);assert.equal((await duplicate.json()).duplicate,true);
   assert.equal((await pay({...entry,purposes:[{id:'DP_common-001',amount:100},{id:'DP_private-001',amount:30}]})).status,409);
   const second=await pay({...entry,requestId:'receipt-two'});assert.equal((await second.json()).record.leaf,11);

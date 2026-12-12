@@ -29,3 +29,12 @@ test('multiple Purpose allocations are independent and cannot exceed the receipt
   assert.throws(()=>context.v260Allocations(entry([row('A','800'),row('B','300')]),1000));
   assert.throws(()=>context.v260Allocations(entry([row('A','500'),row('A','300')]),1000));
 });
+
+test('receipt model position edits reuse the original image without altering old versions',()=>{
+  const models=[{id:'first',image:'data:image/png;base64,dGVzdA=='},{id:'second',image:'',imageFrom:'first'}];
+  const context={v244Books(){},v243Receipts(){},v244DB:()=>({models})};
+  createContext(context);
+  for(const file of ['original-29.js','original-31.js','original-32.js'])runInContext(readFileSync(new URL('../public/js/'+file,import.meta.url),'utf8'),context);
+  assert.equal(context.v261Image(models[1]),models[0].image);
+  assert.equal(context.v261Image(models[0]),models[0].image);
+});
