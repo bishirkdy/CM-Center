@@ -729,7 +729,7 @@
       const show=(side)=>{root.querySelectorAll(`[data-side="${side}"] .v206slide`).forEach((el,i)=>el.hidden=i!==v206Index[side]);};
       const setPair=(side,on)=>{v206Expanded[side]=on;root.querySelectorAll(`[data-side="${side}"] .ov-details`).forEach(el=>el.hidden=!on);const box=root.querySelector(`[data-side="${side}"]`);if(box)box.setAttribute('aria-expanded',String(on));};
       const togglePair=side=>setPair(side,!v206Expanded[side]);
-      const setHandover=on=>{ovExpanded.HandOver=on;const box=document.getElementById('cardHandOver');if(box)box.setAttribute('aria-expanded',String(on));if(typeof v153Live==='function')v153Live();};
+      const setHandover=on=>{ovExpanded.HandOver=on;if(!on)handOverAmtVisible=false;const box=document.getElementById('cardHandOver');if(box)box.setAttribute('aria-expanded',String(on));if(typeof v153Live==='function')v153Live();};
       const isControl=e=>e.target.closest('button,a,input,select,textarea,label,#rupeeRevealBtn');
       root.querySelectorAll('.v206pair').forEach(el=>{const side=Number(el.dataset.side);el.addEventListener('click',e=>{if(isControl(e))return;togglePair(side);});el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!isControl(e)){e.preventDefault();togglePair(side);}});});
       root.querySelectorAll('[data-v206arrow]').forEach(el=>el.onclick=e=>{e.stopPropagation();const i=Number(el.dataset.v206arrow);v206Index[i]=1-v206Index[i];show(i);});

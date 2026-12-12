@@ -1,0 +1,54 @@
+#overviewBoxesSection .v206handover,
+#overviewBoxesSection .v206handover[aria-expanded="true"]{
+  display:flex;
+  flex-direction:column;
+  height:280px!important;
+  min-height:280px!important;
+  max-height:280px!important;
+  overflow:hidden!important;
+  box-sizing:border-box;
+}
+#overviewBoxesSection .v206handover #rupeeRevealBtn{
+  flex:1 1 auto;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  margin:8px 0 0;
+}
+#overviewBoxesSection .v206handover[aria-expanded="true"] #rupeeRevealBtn{
+  flex:0 0 68px;
+  height:68px!important;
+  min-height:68px!important;
+}
+#overviewBoxesSection .v206handover #v153LiveAmounts{
+  flex:0 1 auto;
+  min-height:0;
+  overflow:auto;
+  margin-top:10px;
+}
+#overviewBoxesSection .v206handover .v153money{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;
+}
+#overviewBoxesSection .v206handover .v153money span{
+  min-width:0;
+  padding:7px;
+  font-size:12px;
+}
+#overviewBoxesSection .v206handover .v153money span b{
+  font-size:clamp(14px,1.8vw,22px);
+}
+@media(max-width:650px){
+  #overviewBoxesSection .v206handover,
+  #overviewBoxesSection .v206handover[aria-expanded="true"]{
+    height:220px!important;
+    min-height:220px!important;
+    max-height:220px!important;
+  }
+  #overviewBoxesSection .v206handover[aria-expanded="true"] #rupeeRevealBtn{
+    flex-basis:45px;
+    height:45px!important;
+    min-height:45px!important;
+  }
+  #overviewBoxesSection .v206handover .v153money span{font-size:11px;padding:5px}
+}
