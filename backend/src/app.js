@@ -2,6 +2,7 @@ import express from 'express';
 import { isDeepStrictEqual } from 'node:util';
 import { configureAuth } from './auth.js';
 import { registerDigitalReceiptRoutes } from './digital-receipts.js';
+import { registerLostDocumentRoutes } from './lost-documents.js';
 const mainKey='CM_MEMORIAL_CENTRE_MADAVOOR_V165_PROFILE_PEOPLE_ONLY';
 const uiKeys=new Set(['activeTab','overviewRibbonOpen','issueBookOwner','issueBoxOwner','issueDraftBooks','issueDraftBoxes']);
 const businessState=value=>Object.fromEntries(Object.entries(value).filter(([key])=>!key.endsWith('Ui')&&!uiKeys.has(key)));
@@ -22,7 +23,7 @@ app.use((req,res,next)=>{
     if(!origins.has(origin))return res.status(403).json({error:'Frontend origin not allowed'});
     res.set('Access-Control-Allow-Origin',origin);res.vary('Origin');
     res.set('Access-Control-Allow-Methods','GET,POST,PUT,PATCH,OPTIONS');
-    res.set('Access-Control-Allow-Headers','Authorization,Content-Type,X-CM-Client');
+    res.set('Access-Control-Allow-Headers','Authorization,Content-Type,X-CM-Client,X-CM-Filename,X-CM-Mime');
   }
   if(req.method==='OPTIONS')return res.sendStatus(204);
   next();
@@ -33,6 +34,7 @@ app.use(express.json({limit:'12mb'}));
 const wrap=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
 const {requireRole}=await configureAuth(app,db,username,password,wrap);
 registerDigitalReceiptRoutes(app,store,requireRole,wrap);
+registerLostDocumentRoutes(app,db,requireRole,wrap);
 app.get('/api/state',wrap(async(req,res)=>{
   const doc=await store.findOne({_id:id});
   if(req.user.role==='admin')return res.json({version:doc?.version??0,values:doc?.values??{}});

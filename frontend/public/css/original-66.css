@@ -1,0 +1,173 @@
+#tabsBar [data-v163-group][hidden] {
+  display: none !important;
+}
+
+body.v262-focused .header-inner>div:first-child {
+  display: none !important;
+}
+
+body.v262-focused .header-inner {
+  justify-content: flex-end;
+  min-height: 0;
+  padding: 3px 12px;
+}
+
+body.v262-focused .clock-box {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body.v262-focused .clock-box>:not(#liveTime):not(#liveDate) {
+  display: none !important;
+}
+
+body.v262-focused .nav-wrap {
+  padding: 0;
+  margin: 0;
+}
+
+body.v262-focused #tabsBar {
+  justify-content: flex-start !important;
+  padding: 2px 8px !important;
+}
+
+body.v262-focused .main-container {
+  margin-top: 3px;
+}
+
+#overviewBoxesSection {
+  --ov-box-height: 112px;
+  --ov-handover-btn: 68px;
+}
+
+#overviewBoxesSection .v206grid {
+  align-items: start !important;
+}
+
+#overviewBoxesSection .v206pair,
+#overviewBoxesSection .v206handover {
+  height: var(--ov-box-height) !important;
+  min-height: var(--ov-box-height) !important;
+  max-height: var(--ov-box-height) !important;
+  box-sizing: border-box;
+}
+
+#overviewBoxesSection .v206pair[aria-expanded="true"] {
+  height: auto !important;
+  min-height: var(--ov-box-height) !important;
+  max-height: none !important;
+}
+
+#overviewBoxesSection .v206pair[aria-expanded="true"] .v206slide {
+  min-height: var(--ov-box-height) !important;
+}
+
+#overviewBoxesSection .v206handover {
+  display: grid !important;
+  grid-template-rows: auto var(--ov-handover-btn) !important;
+  row-gap: 6px !important;
+  padding: 8px 12px !important;
+  overflow: hidden !important;
+}
+
+#overviewBoxesSection .v206handover[aria-expanded="true"] {
+  height: auto !important;
+  min-height: var(--ov-box-height) !important;
+  max-height: none !important;
+  grid-template-rows: auto var(--ov-handover-btn) auto !important;
+}
+
+#overviewBoxesSection .v206handover .v206heading {
+  min-height: 18px;
+  align-items: center !important;
+}
+
+#overviewBoxesSection .v206handover #rupeeRevealBtn {
+  width: 100% !important;
+  max-width: none !important;
+  height: var(--ov-handover-btn) !important;
+  min-height: var(--ov-handover-btn) !important;
+  max-height: var(--ov-handover-btn) !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  border-radius: 10px !important;
+  font-size: clamp(20px, 3vw, 32px) !important;
+  line-height: 1 !important;
+}
+
+#overviewBoxesSection .v206handover[aria-expanded="true"] #rupeeRevealBtn {
+  height: var(--ov-handover-btn) !important;
+  min-height: var(--ov-handover-btn) !important;
+  max-height: var(--ov-handover-btn) !important;
+}
+
+#overviewBoxesSection .v206handover #v153LiveAmounts {
+  flex: none;
+  min-height: 0;
+  margin: 4px 0 0 !important;
+  padding-top: 10px;
+  overflow: auto;
+}
+
+#overviewBoxesSection .v206handover .v153money {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+#overviewBoxesSection .v206handover .v153money span {
+  min-width: 0;
+  padding: 6px;
+  font-size: 12px;
+}
+
+#overviewBoxesSection .v206handover .v153money span b {
+  font-size: clamp(14px, 1.8vw, 22px);
+}
+
+@media (max-width: 650px) {
+  body.v262-focused .header-inner {
+    padding: 2px 8px;
+  }
+
+  body.v262-focused #tabsBar,
+  body.v262-focused #v163Subnav {
+    gap: 4px !important;
+  }
+
+  body.v262-focused #tabsBar .tab-btn,
+  body.v262-focused #v163Subnav .tab-btn {
+    min-height: 32px;
+  }
+
+  #overviewBoxesSection {
+    --ov-box-height: 96px;
+    --ov-handover-btn: 60px;
+  }
+
+  #overviewBoxesSection .v206handover {
+    padding: 6px 8px !important;
+    row-gap: 4px !important;
+  }
+
+  #overviewBoxesSection .v206handover .v206heading {
+    min-height: 16px;
+  }
+
+  #overviewBoxesSection .v206handover #v153LiveAmounts {
+    padding-top: 6px;
+  }
+
+  #overviewBoxesSection .v206handover[aria-expanded="true"] #rupeeRevealBtn {
+    flex: 0 0 var(--ov-handover-btn);
+    height: var(--ov-handover-btn) !important;
+    min-height: var(--ov-handover-btn) !important;
+    max-height: var(--ov-handover-btn) !important;
+  }
+
+  #overviewBoxesSection .v206handover .v153money span {
+    font-size: 11px;
+    padding: 5px;
+  }
+}

@@ -50,7 +50,6 @@
       // Update Hand Over in-hand cash & voucher
       state.inHandCash = Math.round(((Number(state.inHandCash) || 0) + signedCash)*100)/100;
       state.inHandVoucher = Math.round(((Number(state.inHandVoucher) || 0) + signedVoucher)*100)/100;
-      handOverAmtVisible = true;
       
 
       state.payments.push({
@@ -202,7 +201,7 @@ const v181OldReports=v104Reports;v104Reports=function(){v181OldReports();const $
 
 function v197Highlight(name,query){const n=String(name??''),q=String(query??'').trim().toLowerCase();if(!q)return esc(n);let out='',pos=0,i;while((i=n.toLowerCase().indexOf(q,pos))!==-1){out+=esc(n.slice(pos,i))+'<mark style="background:#fde68a;color:inherit;pointer-events:none">'+esc(n.slice(i,i+q.length))+'</mark>';pos=i+q.length;}return out+esc(n.slice(pos));}
 
-let v209Overview=true;
+let v209Overview=false;
 function v209Added(c){return c.addedByName||state.profiles.find(p=>String(p.id)===String(c.addedById??c.pid))?.name||'Not recorded';}
 function v209Transfer(root,id){const b=bxStore(),p=state.profiles.find(x=>String(x.id)===String(id));if(!p)return;const d=document.createElement('dialog');d.innerHTML=`<h3>Sheet Handover — ${esc(p.name)}</h3><label>Transfer To<select data-to><option value="">Select profile</option>${state.profiles.filter(x=>String(x.id)!==String(id)&&x.status!=='Archive').map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label><label>Reason<textarea data-reason></textarea></label><p>Transfer all current sheet customers. Previous collections remain with original profile.</p><button data-confirm>Confirm Handover</button> <button data-close>Cancel</button>`;document.body.append(d);d.querySelector('[data-close]').onclick=()=>d.close();d.onclose=()=>d.remove();d.querySelector('[data-confirm]').onclick=()=>{const to=d.querySelector('[data-to]').value,reason=d.querySelector('[data-reason]').value.trim(),dest=state.profiles.find(x=>String(x.id)===to&&x.status!=='Archive');if(!dest||!reason)return showToast('Select profile and enter reason');const cs=b.customers.filter(c=>String(c.pid)===String(id));if(!cs.length)return showToast('No customers to transfer');if(!confirm('Transfer '+cs.length+' customers?'))return;const date=new Date().toISOString(),log={id:v94Id(),date,from:id,to,fromName:p.name,toName:dest.name,reason,customers:cs.map(c=>({id:c.id,name:c.name,addedBy:v209Added(c)})),oldRows:v94Rows(id).filter(r=>cs.some(c=>String(c.id)===String(r.customerId))).map(r=>({...r}))};for(const c of cs){c.addedByName=v209Added(c);c.addedById??=c.pid;c.handoverFrom=id;c.pid=to;}(b.sheetHandovers??=[]).push(log);saveState();d.close();v94Sheet(root,id);showToast('Sheet handed over');};d.showModal();}
 

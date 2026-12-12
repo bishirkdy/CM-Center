@@ -121,6 +121,8 @@ test('scoped Digital Receipt payments consume leaves once and cashier hands over
   const office={Authorization:`Bearer ${(await login('office1','staff-password-123')).data.token}`};
   const management={Authorization:`Bearer ${(await login('management1','staff-password-123')).data.token}`};
   const cashier={Authorization:`Bearer ${(await login('cashier1','staff-password-123')).data.token}`};
+  assert.equal((await request('/api/lost-documents/not-an-object-id',{headers:office})).status,404);
+  assert.equal((await request('/api/lost-documents/not-an-object-id',{headers:cashier})).status,403);
   assert.equal((await request('/api/digital-receipts/P2',{headers:office})).status,403);
   assert.equal((await request('/api/digital-receipts/P1',{headers:office})).status,200);
   const purpose=async(headers,body)=>request('/api/digital-receipts/purposes',{method:'POST',headers,body:JSON.stringify(body)});
