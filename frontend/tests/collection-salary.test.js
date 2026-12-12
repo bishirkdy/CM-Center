@@ -68,3 +68,28 @@ test('derives salary groups and active periods without changing saved history', 
   assert.deepEqual(Array.from(app.v253AvailableGroups({periods: [1, 2]})), ['G1', 'G2']);
   assert.deepEqual(Array.from(app.v253AvailableGroups({periods: [2]})), ['G2']);
 });
+
+test('classifies the amount band before applying category eligibility', () => {
+  const app = loadApp({profiles: [], bills: [], archivedBills: []});
+  assert.equal(app.v113Band(35000), 'UN');
+  assert.equal(app.v113Band(35001), 'C5');
+  assert.equal(app.v236Category(35000, 1, true), 'UNX');
+  assert.equal(app.v236Category(120000, 1, true), 'C1X');
+  const bill = {
+    billType: 'Field', date: '02/12/2026', totalAmount: 120000,
+    categoryFacts: {allocated: [0, 0], zero: [false, false], remaining: 0},
+    lines: [{group: 'G1', amount: 120000, number: 1, before: {issueDate: '01/12/2026'}}]
+  };
+  assert.equal(app.v113Classify(bill).result[0].category, 'C1');
+  assert.equal(app.v224Class(bill)[0].cat, 'C1');
+  bill.currentDebt = 1;
+  assert.equal(app.v113Classify(bill).result[0].category, 'C1X');
+  assert.equal(app.v224Class(bill)[0].cat, 'C1X');
+  bill.currentDebt = 0;
+  bill.totalAmount = 35000;
+  bill.lines[0].amount = 35000;
+  bill.categoryFacts.allocated[0] = 1;
+  bill.categoryFacts.zero[0] = true;
+  assert.equal(app.v113Classify(bill).result[0].category, 'UNX');
+  assert.equal(app.v224Class(bill)[0].cat, 'UNX');
+});
