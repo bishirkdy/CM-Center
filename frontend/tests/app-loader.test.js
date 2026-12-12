@@ -25,8 +25,8 @@ test('waits for database load and requests the original scripts in order without
   assert.equal(scripts.length, 0);
   ready();
   await new Promise(resolve => setTimeout(resolve, 0));
-    assert.deepEqual(scripts.slice(0, 29).map(s => s.src),
-    Array.from({length:29}, (_, i) => '/js/original-' + String(i + 1).padStart(2, '0') + '.js'));
-    assert.ok(scripts.slice(0, 29).every(s => s.async === false));
-    assert.equal(scripts[29].src, '/js/session.js');
+    assert.deepEqual(scripts.slice(0, 30).map(s => s.src),
+    Array.from({length:30}, (_, i) => '/js/original-' + String(i + 1).padStart(2, '0') + '.js'));
+    assert.ok(scripts.slice(0, 30).every(s => s.async === false));
+    assert.equal(scripts[30].src, '/js/session.js');
 });
