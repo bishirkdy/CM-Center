@@ -14,3 +14,18 @@ test('Digital Receipt picks the next unused leaf for each book independently', (
   receipts.push({bookId:'B1',leaf:103});
   assert.equal(context.v256NextLeaf(first,receipts),null);
 });
+
+test('multiple Purpose allocations are independent and cannot exceed the receipt',()=>{
+  const context={v244Books(){},v243Receipts(){},v246Words:()=> 'one thousand rupees only'};
+  createContext(context);
+  for(const file of ['original-29.js','original-31.js'])runInContext(readFileSync(new URL('../public/js/'+file,import.meta.url),'utf8'),context);
+  const row=(id,raw)=>({querySelector:selector=>({value:selector==='[data-purpose-id]'?id:raw})});
+  const entry=rows=>({querySelectorAll:()=>rows});
+  assert.equal(context.v260Words(1000),'One Thousand Only');
+  assert.equal(context.v260Allocations(entry([row('A','')]),1000).used,1000);
+  assert.equal(context.v260Allocations(entry([row('A','300')]),1000).used,300);
+  assert.equal(context.v260Allocations(entry([row('A','500'),row('B','300')]),1000).used,800);
+  assert.throws(()=>context.v260Allocations(entry([row('A',''),row('B','300')]),1000));
+  assert.throws(()=>context.v260Allocations(entry([row('A','800'),row('B','300')]),1000));
+  assert.throws(()=>context.v260Allocations(entry([row('A','500'),row('A','300')]),1000));
+});
